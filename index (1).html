@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinara ushin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #270817;
+    color: #ffe5ee;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.page {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    min-height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #70203e 0%, #421027 48%, #210714 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 25px;
+}
+
+.page.active {
+    display: flex;
+}
+
+.ornament {
+    position: absolute;
+    width: 125px;
+    height: 125px;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.ornament svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #e9a5bd;
+    stroke-width: 1.5;
+}
+
+.top-left { top: 10px; left: 5px; }
+.top-right { top: 10px; right: 5px; transform: rotate(90deg); }
+.bottom-left { bottom: 10px; left: 5px; transform: rotate(-90deg); }
+.bottom-right { bottom: 10px; right: 5px; transform: rotate(180deg); }
+
+.side-decoration {
+    position: absolute;
+    width: 2px;
+    height: 65%;
+    top: 17%;
+    background: linear-gradient(transparent, #d68ba7, transparent);
+    opacity: 0.35;
+}
+
+.side-decoration.left { left: 12px; }
+.side-decoration.right { right: 12px; }
+
+h1, h2 {
+    font-family: 'Dancing Script', cursive;
+    font-weight: 700;
+    color: #ffe0eb;
+    text-shadow: 0 3px 18px rgba(255, 140, 180, 0.3);
+}
+
+h1 {
+    font-size: clamp(45px, 12vw, 65px);
+    margin-bottom: 35px;
+}
+
+h2 {
+    font-size: clamp(30px, 8vw, 43px);
+    margin-bottom: 25px;
+}
+
+p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #ffd6e5;
+}
+
+button {
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+}
+
+.slider {
+    position: relative;
+    width: min(300px, 85vw);
+    height: 65px;
+    border: 1px solid rgba(255, 210, 225, 0.5);
+    border-radius: 50px;
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 0 25px rgba(255, 100, 150, 0.15);
+    touch-action: none;
+}
+
+.slider-heart {
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 53px;
+    height: 53px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(145deg, #ffb5d0, #ec4d88);
+    font-size: 30px;
+    color: white;
+    box-shadow: 0 0 18px rgba(255, 100, 150, 0.65);
+    cursor: grab;
+    z-index: 2;
+}
+
+.slider-arrow {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 25px;
+    color: #ffd6e5;
+}
+
+.question {
+    max-width: 330px;
+    margin-bottom: 30px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: min(280px, 85vw);
+}
+
+.main-btn {
+    padding: 14px 20px;
+    border-radius: 35px;
+    background: linear-gradient(135deg, #ff9fbe, #e74783);
+    color: #4b1028;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 5px 20px rgba(255, 80, 140, 0.25);
+    transition: 0.2s;
+}
+
+.main-btn:active { transform: scale(0.96); }
+
+.game-container {
+    width: 100%;
+    max-width: 360px;
+}
+
+.score {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+#gameCanvas {
+    display: block;
+    width: min(360px, 88vw);
+    height: min(360px, 88vw);
+    margin: auto;
+    background: #170610;
+    border: 2px solid #d77a9c;
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(255, 100, 150, 0.2);
+    touch-action: none;
+}
+
+.game-message {
+    min-height: 45px;
+    margin-top: 15px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffc4d9;
+}
+
+.game-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(260px, 80vw);
+    margin: 10px auto;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(3, 55px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 7px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.control-btn {
+    border-radius: 12px;
+    background: rgba(255, 160, 195, 0.2);
+    border: 1px solid rgba(255, 190, 215, 0.4);
+    color: white;
+    font-size: 23px;
+}
+
+.control-btn:active { background: #e74783; }
+
+.up { grid-column: 2; grid-row: 1; }
+.left { grid-column: 1; grid-row: 2; }
+.down { grid-column: 2; grid-row: 2; }
+.right { grid-column: 3; grid-row: 2; }
+
+.choice-text {
+    max-width: 320px;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 30px;
+    line-height: 1.7;
+}
+
+.hobby-question {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.8;
+    max-width: 330px;
+    margin-bottom: 20px;
+}
+
+.hobby-input {
+    width: min(310px, 88vw);
+    padding: 16px;
+    border-radius: 15px;
+    border: 1px solid #d987a7;
+    outline: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.hobby-input::placeholder { color: #e9b5c9; }
+
+.final-page { overflow: hidden; }
+
+.final-message {
+    max-width: 340px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(17px, 4.5vw, 21px);
+    font-weight: 600;
+    line-height: 1.9;
+    color: #ffe0eb;
+    text-shadow: 0 3px 18px rgba(255, 140, 180, 0.25);
+    margin-bottom: 28px;
+    padding: 0 10px;
+}
+
+.final-text {
+    max-width: 330px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.9;
+    color: #ffd6e5;
+    margin-bottom: 30px;
+    padding: 0 10px;
+}
+
+.big-heart {
+    position: absolute;
+    left: 50%;
+    top: 75%;
+    transform: translate(-50%, -50%);
+    width: 90px;
+    height: 90px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 10;
+    filter: drop-shadow(0 0 15px #ff6d9e);
+    transition: left 0.35s ease, top 0.35s ease;
+}
+
+.big-heart svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.big-heart:active { scale: 0.9; }
+</style>
+</head>
+
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+<symbol id="islimi" viewBox="0 0 100 100">
+    <path d="M5 95 C5 55 45 55 45 25 C45 5 15 5 15 25 C15 40 35 45 45 35 C55 25 45 5 65 5 C90 5 95 35 75 45 C55 55 55 75 75 85 C90 95 95 75 85 65"/>
+    <path d="M45 25 C60 15 75 20 75 35 C75 45 65 50 55 45 M45 55 C25 45 15 60 25 70 C35 80 50 70 50 60"/>
+    <circle cx="15" cy="25" r="4"/>
+    <circle cx="75" cy="35" r="4"/>
+    <circle cx="75" cy="85" r="4"/>
+</symbol>
+</svg>
+
+<section class="page active" id="page1">
+    <div class="ornament top-left"><svg><use href="#islimi"/></svg></div>
+    <div class="ornament top-right"><svg><use href="#islimi"/></svg></div>
+    <div class="ornament bottom-left"><svg><use href="#islimi"/></svg></div>
+    <div class="ornament bottom-right"><svg><use href="#islimi"/></svg></div>
+    <div class="side-decoration left"></div>
+    <div class="side-decoration right"></div>
+
+    <h1>Dinara ushin</h1>
+
+    <div class="slider" id="slider">
+        <div class="slider-heart" id="sliderHeart">♥</div>
+        <div class="slider-arrow">➜</div>
+    </div>
+</section>
+
+<section class="page" id="page2">
+    <div class="ornament top-left"><svg><use href="#islimi"/></svg></div>
+    <div class="ornament bottom-right"><svg><use href="#islimi"/></svg></div>
+
+    <p class="question">Oyin isledim, Dinara oynap koresenba?</p>
+
+    <div class="buttons">
+        <button class="main-btn" onclick="startGame()">Awa, oynap koremen</button>
+        <button class="main-btn" onclick="goToPage(3)">Yaq, shart emes</button>
+    </div>
+</section>
+
+<section class="page" id="gamePage">
+    <div class="game-container">
+        <h2>Snake Game</h2>
+        <div class="score" id="scoreText">Dinara jiynagan ochko: 0 / 10</div>
+        <canvas id="gameCanvas" width="360" height="360"></canvas>
+        <div class="game-message" id="gameMessage"></div>
+
+        <div class="game-buttons">
+            <button class="main-btn" id="restartBtn" onclick="startGame()" style="display:none">Uaybu qaytdan oynaygoy</button>
+            <button class="main-btn" id="continueBtn" onclick="goToPage(3)" style="display:none">Davom etish</button>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn up" onclick="changeDirection('up')">↑</button>
+            <button class="control-btn left" onclick="changeDirection('left')">←</button>
+            <button class="control-btn down" onclick="changeDirection('down')">↓</button>
+            <button class="control-btn right" onclick="changeDirection('right')">→</button>
+        </div>
+    </div>
+</section>
+
+<section class="page" id="page3">
+    <div class="ornament top-left"><svg><use href="#islimi"/></svg></div>
+    <div class="ornament bottom-right"><svg><use href="#islimi"/></svg></div>
+
+    <h2>Oyin qalay shiqqan ozim isledim 😂</h2>
+
+    <div class="buttons">
+        <button class="main-btn" onclick="goToPage(4)">Awa unadi</button>
+        <button class="main-btn" onclick="goToPage(4)">Awa qatti unadi</button>
+    </div>
+</section>
+
+<section class="page" id="page4">
+    <div class="ornament top-left"><svg><use href="#islimi"/></svg></div>
+    <div class="ornament bottom-right"><svg><use href="#islimi"/></svg></div>
+
+    <h2>Qoysh unadima ne 🥹</h2>
+
+    <p class="hobby-question">Dinara sagan eng qatti unaytn hobby qaysi?</p>
+
+    <input class="hobby-input" id="hobbyInput" type="text" placeholder="Tap usi jerge jaz ko'plew etip 😂">
+
+    <button class="main-btn" onclick="submitHobby()">Jazip boldim</button>
+</section>
+
+<section class="page final-page" id="page5">
+    <div class="final-message">
+        Jazip bolgan bolsan boʻldi ozim oqip koremen keyinlew. Saqlab qoyaman.
+    </div>
+
+    <div class="final-text">
+        Podarka undi ma unagan boʻlsa tomendegi laykdi basib qoysan' boladi
+    </div>
+
+    <button class="big-heart" id="bigHeart" onclick="jumpHeart()">
+        <svg viewBox="0 0 100 100">
+            <defs>
+                <linearGradient id="heartGradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffb0ce"/>
+                    <stop offset="55%" stop-color="#ec4d88"/>
+                    <stop offset="100%" stop-color="#bd225f"/>
+                </linearGradient>
+            </defs>
+            <path d="M50 88 C40 78 5 55 5 29 C5 2 39 -8 50 20 C61 -8 95 2 95 29 C95 55 60 78 50 88Z" fill="url(#heartGradient)"/>
+        </svg>
+    </button>
+</section>
+
+<script>
+
+/* Sahifalarni almashtirish */
+
+function goToPage(number) {
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    const selectedPage = document.getElementById('page' + number);
+
+    if (selectedPage) {
+        selectedPage.classList.add('active');
+    }
+
+    if (number === 5) {
+        const heart = document.getElementById('bigHeart');
+        heart.style.left = '50%';
+        heart.style.top = '75%';
+    }
+}
+
+/* Birinchi sahifadagi yurak slideri */
+
+const slider = document.getElementById('slider');
+const sliderHeart = document.getElementById('sliderHeart');
+
+let dragging = false;
+let startX = 0;
+let currentX = 0;
+
+sliderHeart.addEventListener('pointerdown', function(e) {
+    dragging = true;
+    startX = e.clientX - currentX;
+    sliderHeart.setPointerCapture(e.pointerId);
+});
+
+sliderHeart.addEventListener('pointermove', function(e) {
+    if (!dragging) return;
+
+    const sliderWidth = slider.clientWidth;
+    const heartWidth = sliderHeart.offsetWidth;
+    const maxMove = sliderWidth - heartWidth - 10;
+
+    currentX = e.clientX - startX;
+    currentX = Math.max(0, Math.min(currentX, maxMove));
+
+    sliderHeart.style.left = (5 + currentX) + 'px';
+
+    if (currentX >= maxMove - 3) {
+        dragging = false;
+        currentX = 0;
+        sliderHeart.style.left = '5px';
+        goToPage(2);
+    }
+});
+
+sliderHeart.addEventListener('pointerup', function() {
+    if (!dragging) return;
+
+    dragging = false;
+
+    if (currentX < slider.clientWidth - sliderHeart.offsetWidth - 15) {
+        currentX = 0;
+        sliderHeart.style.left = '5px';
+    }
+});
+
+sliderHeart.addEventListener('pointercancel', function() {
+    dragging = false;
+    currentX = 0;
+    sliderHeart.style.left = '5px';
+});
+
+/* Snake Game */
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const grid = 18;
+const cell = 20;
+const STEP_TIME = 115;
+
+let snake;
+let food;
+let direction;
+let nextDirection;
+let score = 0;
+let gameRunning = false;
+let lastTime = 0;
+let animationId = null;
+
+const scoreText = document.getElementById('scoreText');
+const gameMessage = document.getElementById('gameMessage');
+const restartBtn = document.getElementById('restartBtn');
+const continueBtn = document.getElementById('continueBtn');
+
+function createFood() {
+    let newFood;
+
+    do {
+        newFood = {
+            x: Math.floor(Math.random() * grid),
+            y: Math.floor(Math.random() * grid)
+        };
+    } while (snake.some(part =>
+        part.x === newFood.x && part.y === newFood.y
+    ));
+
+    return newFood;
+}
+
+function startGame() {
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+    }
+
+    snake = [
+        {x: 8, y: 9},
+        {x: 7, y: 9},
+        {x: 6, y: 9}
+    ];
+
+    direction = 'right';
+    nextDirection = 'right';
+    score = 0;
+    food = createFood();
+    lastTime = 0;
+    gameRunning = true;
+
+    scoreText.textContent = 'Dinara jiynagan ochko: 0 / 10';
+    gameMessage.textContent = '';
+
+    restartBtn.style.display = 'none';
+    continueBtn.style.display = 'none';
+
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    document.getElementById('gamePage').classList.add('active');
+
+    drawGame();
+    animationId = requestAnimationFrame(gameLoop);
+}
+
+function drawGame() {
+    ctx.fillStyle = '#170610';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = 'rgba(255, 180, 210, 0.06)';
+
+    for (let i = 0; i <= grid; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * cell, 0);
+        ctx.lineTo(i * cell, canvas.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, i * cell);
+        ctx.lineTo(canvas.width, i * cell);
+        ctx.stroke();
+    }
+
+    ctx.fillStyle = '#ff8db5';
+    ctx.beginPath();
+    ctx.arc(
+        food.x * cell + cell / 2,
+        food.y * cell + cell / 2,
+        cell / 2.7,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    snake.forEach((part, index) => {
+        ctx.fillStyle = index === 0 ? '#ffb5d0' : '#e74783';
+
+        ctx.beginPath();
+        ctx.roundRect(
+            part.x * cell + 2,
+            part.y * cell + 2,
+            cell - 4,
+            cell - 4,
+            5
+        );
+        ctx.fill();
+    });
+}
+
+function gameLoop(timestamp) {
+    if (!gameRunning) return;
+
+    if (timestamp - lastTime >= STEP_TIME) {
+        updateGame();
+        lastTime = timestamp;
+    }
+
+    drawGame();
+
+    if (gameRunning) {
+        animationId = requestAnimationFrame(gameLoop);
+    }
+}
+
+function updateGame() {
+    direction = nextDirection;
+
+    const head = {...snake[0]};
+
+    if (direction === 'up') head.y--;
+    if (direction === 'down') head.y++;
+    if (direction === 'left') head.x--;
+    if (direction === 'right') head.x++;
+
+    if (
+        head.x < 0 ||
+        head.x >= grid ||
+        head.y < 0 ||
+        head.y >= grid
+    ) {
+        endGame(false);
+        return;
+    }
+
+    const ateFood =
+        head.x === food.x && head.y === food.y;
+
+    const bodyToCheck = ateFood ? snake : snake.slice(0, -1);
+
+    if (bodyToCheck.some(part =>
+        part.x === head.x && part.y === head.y
+    )) {
+        endGame(false);
+        return;
+    }
+
+    snake.unshift(head);
+
+    if (ateFood) {
+        score++;
+
+        scoreText.textContent =
+            'Dinara jiynagan ochko: ' + score + ' / 10';
+
+        if (score >= 10) {
+            endGame(true);
+            return;
+        }
+
+        food = createFood();
+    } else {
+        snake.pop();
+    }
+}
+
+/* O'yin tugashi */
+
+function endGame(win) {
+    gameRunning = false;
+
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+
+    if (win) {
+        gameMessage.textContent = 'Molodes 10 ochko jiynadinba';
+        restartBtn.style.display = 'none';
+        continueBtn.style.display = 'block';
+    } else {
+        gameMessage.textContent = "O'yin tugadi!";
+        restartBtn.style.display = 'block';
+        continueBtn.style.display = 'none';
+    }
+
+    drawGame();
+}
+
+/* Yo'nalishni boshqarish */
+
+function changeDirection(newDirection) {
+    if (!gameRunning) return;
+
+    if (
+        newDirection === 'up' && direction !== 'down' ||
+        newDirection === 'down' && direction !== 'up' ||
+        newDirection === 'left' && direction !== 'right' ||
+        newDirection === 'right' && direction !== 'left'
+    ) {
+        nextDirection = newDirection;
+    }
+}
+
+document.addEventListener('keydown', function(e) {
+    const keys = {
+        ArrowUp: 'up',
+        ArrowDown: 'down',
+        ArrowLeft: 'left',
+        ArrowRight: 'right'
+    };
+
+    if (keys[e.key]) {
+        e.preventDefault();
+        changeDirection(keys[e.key]);
+    }
+});
+
+/* Telefonda ekranni surish */
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+canvas.addEventListener('touchstart', function(e) {
+    const touch = e.changedTouches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+}, {passive: true});
+
+canvas.addEventListener('touchend', function(e) {
+    const touch = e.changedTouches[0];
+
+    const dx = touch.clientX - touchStartX;
+    const dy = touch.clientY - touchStartY;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 20) changeDirection('right');
+        if (dx < -20) changeDirection('left');
+    } else {
+        if (dy > 20) changeDirection('down');
+        if (dy < -20) changeDirection('up');
+    }
+}, {passive: true});
+
+/* Hobby javobini saqlash */
+
+function submitHobby() {
+    const input = document.getElementById('hobbyInput');
+    const answer = input.value.trim();
+
+    if (answer === '') {
+        input.focus();
+        return;
+    }
+
+    localStorage.setItem('dinaraHobbyAnswer', answer);
+    goToPage(5);
+}
+
+/* Oxirgi sahifadagi yurak */
+
+function jumpHeart() {
+    const heart = document.getElementById('bigHeart');
+    const page = document.getElementById('page5');
+
+    const pageRect = page.getBoundingClientRect();
+    const heartSize = 90;
+    const padding = 20;
+
+    const minX = heartSize / 2 + padding;
+    const maxX = pageRect.width - heartSize / 2 - padding;
+    const minY = heartSize / 2 + padding;
+    const maxY = pageRect.height - heartSize / 2 - padding;
+
+    let randomX = minX + Math.random() * (maxX - minX);
+    let randomY = minY + Math.random() * (maxY - minY);
+
+    const currentX = parseFloat(heart.style.left) || pageRect.width / 2;
+    const currentY = parseFloat(heart.style.top) || pageRect.height * 0.75;
+
+    let attempts = 0;
+
+    while (
+        Math.abs(randomX - currentX) < 80 &&
+        Math.abs(randomY - currentY) < 80 &&
+        attempts < 20
+    ) {
+        randomX = minX + Math.random() * (maxX - minX);
+        randomY = minY + Math.random() * (maxY - minY);
+        attempts++;
+    }
+
+    heart.style.left = randomX + 'px';
+    heart.style.top = randomY + 'px';
+}
+
+</script>
+
+</body>
+</html>
